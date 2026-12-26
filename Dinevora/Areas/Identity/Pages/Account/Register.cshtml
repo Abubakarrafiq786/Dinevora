@@ -1,67 +1,1062 @@
 @page
 @model RegisterModel
+
 @{
     ViewData["Title"] = "Register";
+    Layout = null;
 }
 
-<h1>@ViewData["Title"]</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dinevora · Create Restaurant Account</title>
+    <style>
+        :root {
+            --primary: #103D2E;
+            --primary-light: #1A4D3E;
+            --secondary: #2D8A4E;
+            --accent: #F4A261;
+            --accent-strong: #D57B4A;
+            --surface: #FFFFFF;
+            --bg-cream: #F6F0E6;
+            --text-main: #103D2E;
+            --text-muted: #6B8579;
+            --border-soft: rgba(16, 61, 46, 0.12);
+        }
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
-                    </div>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .split-screen {
+            display: grid;
+            grid-template-columns: 46% 54%;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* ================= LEFT PANEL ================= */
+        .left-panel {
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, #1A4D3E 0%, #103D2E 55%, #0B2B20 100%);
+            color: #F6F0E6;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.2rem 2.5rem;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        #burger-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .left-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(246, 240, 230, 0.12);
+            border: 1px solid rgba(246, 240, 230, 0.25);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .brand-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .brand-sub {
+            font-size: 0.66rem;
+            color: #A8C3B5;
+            letter-spacing: 0.4px;
+        }
+
+        .trial-pill {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.42rem 0.85rem;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #F4A261, #D57B4A);
+            color: #1B1B18;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            box-shadow: 0 8px 18px -6px rgba(213, 123, 74, 0.6);
+        }
+
+        /* Center Workspace Preview Card */
+        .center-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            pointer-events: auto;
+        }
+
+        .workspace-preview {
+            position: relative;
+            width: 330px;
+            background: #FFFFFF;
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 1.1rem 1.15rem 1.15rem;
+            box-shadow: 0 28px 55px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(16, 61, 46, 0.06);
+            animation: floatCard 6.5s ease-in-out infinite;
+        }
+
+        .preview-badge-float {
+            position: absolute;
+            top: -14px;
+            right: 14px;
+            background: var(--accent-strong);
+            color: #FFFFFF;
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 50px;
+            box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+        }
+
+        .preview-id {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .preview-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .preview-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .preview-sub {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+        }
+
+        .status-chip {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.25rem 0.55rem;
+            border-radius: 50px;
+            background: rgba(45, 138, 78, 0.14);
+            color: #1E6B3A;
+        }
+
+        .preview-plan-box {
+            background: #F6F0E6;
+            border-radius: 12px;
+            padding: 0.7rem 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+            border: 1px solid rgba(16, 61, 46, 0.06);
+        }
+
+        .plan-box-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .plan-qr-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            display: grid;
+            place-items: center;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .plan-name {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .plan-expiry {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+        }
+
+        .view-plan-link {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
+        }
+
+        .stat-box {
+            background: #FCFAF7;
+            border: 1px solid rgba(16, 61, 46, 0.08);
+            border-radius: 10px;
+            padding: 0.55rem 0.4rem;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.58rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .left-footer {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .feature-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.76rem;
+            color: #D7E8DF;
+        }
+
+        .feature-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(45, 138, 78, 0.35);
+            border: 1px solid rgba(244, 162, 97, 0.6);
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            font-size: 0.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* ================= RIGHT PANEL ================= */
+        .right-panel {
+            position: relative;
+            background: var(--bg-cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.8rem;
+            overflow-y: auto;
+        }
+
+        .register-card {
+            width: 470px;
+            max-width: 100%;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 2rem 2.1rem 1.8rem;
+            box-shadow: 0 25px 60px -20px rgba(16, 61, 46, 0.18), 0 0 0 1px rgba(16, 61, 46, 0.06);
+        }
+
+        .welcome-kicker {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-strong);
+            margin-bottom: 0.25rem;
+        }
+
+        .register-card h1 {
+            font-size: 1.52rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.3px;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 1.3rem;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .input-wrap input {
+                width: 100%;
+                padding: 0.74rem 2.4rem 0.74rem 0.95rem;
+                border-radius: 10px;
+                border: 1px solid var(--border-soft);
+                background: #FCFAF7;
+                font-size: 0.83rem;
+                color: var(--primary);
+                outline: none;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+
+                .input-wrap input:focus {
+                    border-color: var(--secondary);
+                    background: #FFFFFF;
+                    box-shadow: 0 0 0 3px rgba(45, 138, 78, 0.12);
                 }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+
+        .toggle-password {
+            position: absolute;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: #8AA297;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            padding: 2px;
+        }
+
+        /* Subscription Plans */
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .plan-option {
+            border: 1.5px solid var(--border-soft);
+            background: #FCFAF7;
+            border-radius: 12px;
+            padding: 0.65rem 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+            .plan-option:hover {
+                border-color: rgba(45, 138, 78, 0.45);
+            }
+
+            .plan-option.active {
+                border-color: var(--secondary);
+                background: rgba(45, 138, 78, 0.08);
+                box-shadow: 0 0 0 2px rgba(45, 138, 78, 0.12);
+            }
+
+        .plan-option-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .plan-option-price {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Terms checkbox */
+        .terms-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+            .terms-row input[type="checkbox"] {
+                width: 15px;
+                height: 15px;
+                margin-top: 2px;
+                accent-color: var(--primary);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .terms-row a {
+                color: var(--primary);
+                font-weight: 600;
+                text-decoration: underline;
+            }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.88rem 1rem;
+            border: none;
+            border-radius: 11px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            font-family: inherit;
+            box-shadow: 0 10px 22px -8px rgba(16, 61, 46, 0.5);
+        }
+
+            .btn-submit:hover {
+                background: #174B39;
+                transform: translateY(-1px);
+            }
+
+        .card-footer {
+            margin-top: 1.2rem;
+            padding-top: 0.95rem;
+            border-top: 1px solid rgba(16, 61, 46, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+            .card-footer a {
+                color: var(--primary);
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+                .card-footer a:hover {
+                    color: var(--secondary);
+                }
+
+        .text-danger {
+            color: #C0392B;
+            font-size: 0.7rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .validation-summary-errors {
+            background: rgba(192, 57, 43, 0.08);
+            border-left: 3px solid #C0392B;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            margin-bottom: 0.9rem;
+            font-size: 0.76rem;
+            color: #C0392B;
+        }
+
+        .external-section {
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(16, 61, 46, 0.08);
+            text-align: center;
+        }
+
+            .external-section h3 {
+                font-size: 0.66rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: var(--text-muted);
+                margin-bottom: 0.55rem;
+            }
+
+        .external-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+            .external-buttons button {
+                background: #F1ECE3;
+                border: 1px solid var(--border-soft);
+                border-radius: 9px;
+                padding: 0.42rem 0.85rem;
+                font-size: 0.7rem;
+                font-weight: 600;
+                color: var(--primary);
+                cursor: pointer;
+                font-family: inherit;
+            }
+
+                .external-buttons button:hover {
+                    background: var(--primary);
+                    color: #FFFFFF;
+                }
+
+        @@keyframes floatCard {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @@media (max-width: 980px) {
+            .split-screen {
+                grid-template-columns: 1fr;
+            }
+
+            .left-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-screen">
+        <!-- ================= LEFT PANEL ================= -->
+        <section class="left-panel">
+            <canvas id="burger-canvas"></canvas>
+
+            <div class="left-content">
+                <header class="brand-header">
+                    <div class="brand-logo">
+                        <div class="brand-icon">D</div>
                         <div>
-                            <p>
+                            <div class="brand-name">Dinevora</div>
+                            <div class="brand-sub">Dining, Kitchen, & Multi-Tenant Platform</div>
+                        </div>
+                    </div>
+                    <div class="trial-pill">30-Day Free Trial</div>
+                </header>
+
+                <div class="center-stage">
+                    <div class="workspace-preview">
+                        <div class="preview-badge-float">● Live Preview</div>
+
+                        <div class="preview-top">
+                            <div class="preview-id">
+                                <div class="preview-avatar">TR</div>
+                                <div>
+                                    <div class="preview-title">Your Restaurant</div>
+                                    <div class="preview-sub">Restaurant · Multi-tenant workspace</div>
+                                </div>
+                            </div>
+                            <span class="status-chip">Active</span>
+                        </div>
+
+                        <div class="preview-plan-box">
+                            <div class="plan-box-left">
+                                <div class="plan-qr-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="7" height="7" />
+                                        <rect x="14" y="3" width="7" height="7" />
+                                        <rect x="3" y="14" width="7" height="7" />
+                                        <rect x="14" y="14" width="3" height="3" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="plan-name">Growth Plan · Active</div>
+                                    <div class="plan-expiry">Trial ends in 30 days</div>
+                                </div>
+                            </div>
+                            <a href="#" class="view-plan-link">View →</a>
+                        </div>
+
+                        <div class="preview-stats">
+                            <div class="stat-box">
+                                <div class="stat-num">3</div>
+                                <div class="stat-label">Branches</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num">50</div>
+                                <div class="stat-label">Tables</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num">Kitchen</div>
+                                <div class="stat-label">Live Sync</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="left-footer">
+                    <div class="feature-row">
+                        <span class="feature-dot">✓</span>
+                        <span>Single multi-tenant SaaS solution per restaurant</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-dot">✓</span>
+                        <span>Configurable onboarding with a 30-day premium promotion</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-dot">✓</span>
+                        <span>Includes Kitchen Display System & QR Code generator</span>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+        <!-- ================= RIGHT PANEL ================= -->
+        <section class="right-panel">
+            <div class="register-card">
+                <div class="welcome-kicker">Step 01 · Account Setup</div>
+                <h1>Create Restaurant Account</h1>
+                <p class="login-sub">Launch QR table ordering and real-time kitchen operations in minutes.</p>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label class="field-label">Restaurant Name</label>
+                            <div class="input-wrap">
+                                <input type="text" placeholder="e.g. Veranda Bistro" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Owner Full Name</label>
+                            <div class="input-wrap">
+                                <input type="text" placeholder="e.g. Marco Vance" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" asp-for="Input.Email">Work Email</label>
+                        <div class="input-wrap">
+                            <input asp-for="Input.Email" type="email" autocomplete="username" aria-required="true" placeholder="owner@restaurant.com" />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" asp-for="Input.Password">Password</label>
+                        <div class="input-wrap">
+                            <input id="password-input" asp-for="Input.Password" type="password" autocomplete="new-password" aria-required="true" placeholder="Minimum 8 characters" />
+                            <button type="button" class="toggle-password" id="toggle-password" aria-label="Toggle password visibility">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" asp-for="Input.ConfirmPassword">Confirm Password</label>
+                        <div class="input-wrap">
+                            <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" aria-required="true" placeholder="Re-enter password" />
+                        </div>
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    @* <div class="field">
+                        <label class="field-label">Select Subscription Plan</label>
+                        <div class="plan-grid" id="plan-grid">
+                            <button type="button" class="plan-option" data-plan="Starter">
+                                <div class="plan-option-title">Starter</div>
+                                <div class="plan-option-price">$29/mo</div>
+                            </button>
+                            <button type="button" class="plan-option active" data-plan="Growth">
+                                <div class="plan-option-title">Growth</div>
+                                <div class="plan-option-price">$59/mo</div>
+                            </button>
+                            <button type="button" class="plan-option" data-plan="Enterprise">
+                                <div class="plan-option-title">Enterprise</div>
+                                <div class="plan-option-price">Custom</div>
+                            </button>
+                        </div>
+                    </div> *@
+
+                    <div class="terms-row">
+                        <input type="checkbox" id="terms-check" required />
+                        <label for="terms-check">
+                            I agree to Dinevora's <a href="#">Terms of Service</a> and <a href="#">multi-tenant data privacy policy</a>.
+                        </label>
+                    </div>
+
+                    <button id="registerSubmit" type="submit" class="btn-submit">
+                        Create Restaurant Workspace
+                    </button>
+
+                    <div class="card-footer">
+                        <span>Already registered?</span>
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in →</a>
+                    </div>
+                </form>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <div class="external-section">
+                        <h3>Or continue with</h3>
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div class="external-buttons">
                                 @foreach (var provider in Model.ExternalLogins!)
                                 {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                    <button type="submit" name="provider" value="@provider.Name" title="Register using your @provider.DisplayName account">
+                                        @provider.DisplayName
+                                    </button>
                                 }
-                            </p>
-                        </div>
-                    </form>
+                            </div>
+                        </form>
+                    </div>
                 }
-            }
+            </div>
         </section>
     </div>
-</div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+    <!-- THREE.JS -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // Subscription plan switcher
+        const planOptions = document.querySelectorAll('.plan-option');
+        planOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                planOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+            });
+        });
+
+        // Password visibility toggle
+        const toggleBtn = document.getElementById('toggle-password');
+        const pwdInput = document.getElementById('password-input');
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener('click', () => {
+                const isPwd = pwdInput.type === 'password';
+                pwdInput.type = isPwd ? 'text' : 'password';
+            });
+        }
+
+        // =========================================================
+        // 3D ANIMATED BURGER + PICKUP HAND IN LEFT PANEL
+        // =========================================================
+        const canvas = document.getElementById('burger-canvas');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.4, 10.2);
+        camera.lookAt(0, 0.9, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+
+        scene.add(new THREE.AmbientLight(0xdcebe3, 0.75));
+
+        const keyLight = new THREE.DirectionalLight(0xfff2dd, 1.5);
+        keyLight.position.set(4, 8, 6);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        const rimLight = new THREE.PointLight(0xf4a261, 1.2);
+        rimLight.position.set(-4, 4, 4);
+        scene.add(rimLight);
+
+        const backLight = new THREE.PointLight(0x2d8a4e, 0.9);
+        backLight.position.set(0, 2, -6);
+        scene.add(backLight);
+
+        const burgerGroup = new THREE.Group();
+        burgerGroup.position.set(0, 0.9, 0);
+        scene.add(burgerGroup);
+
+        function createLayer(radiusTop, radiusBottom, height, color, yOffset) {
+            const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 32);
+            const mat = new THREE.MeshStandardMaterial({
+                color,
+                roughness: 0.55,
+                metalness: 0.08,
+                emissive: new THREE.Color(color).multiplyScalar(0.1),
+                emissiveIntensity: 0.35
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.position.y = yOffset;
+            return mesh;
+        }
+
+        const bottomBun = createLayer(0.95, 0.95, 0.22, 0xc49a6c, -0.6);
+        const patty = createLayer(1.0, 1.0, 0.18, 0x5e3a2a, -0.36);
+        const cheese = createLayer(1.06, 1.06, 0.10, 0xf4a261, -0.19);
+        const tomato = createLayer(0.9, 0.9, 0.12, 0xc0392b, -0.05);
+
+        const lettuceGeo = new THREE.TorusGeometry(0.98, 0.10, 12, 44);
+        const lettuceMat = new THREE.MeshStandardMaterial({
+            color: 0x2d8a4e,
+            roughness: 0.6,
+            metalness: 0.05,
+            emissive: new THREE.Color(0x1a4d2e),
+            emissiveIntensity: 0.2
+        });
+        const lettuce = new THREE.Mesh(lettuceGeo, lettuceMat);
+        lettuce.rotation.x = Math.PI / 2;
+        lettuce.position.y = 0.12;
+        lettuce.castShadow = true;
+        lettuce.receiveShadow = true;
+
+        const topBunGeo = new THREE.SphereGeometry(1.0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+        const topBunMat = new THREE.MeshStandardMaterial({
+            color: 0xd9a066,
+            roughness: 0.45,
+            metalness: 0.05,
+            emissive: new THREE.Color(0x8b5a2b),
+            emissiveIntensity: 0.1
+        });
+        const topBun = new THREE.Mesh(topBunGeo, topBunMat);
+        topBun.position.y = 0.22;
+        topBun.scale.set(1.05, 0.85, 1.05);
+        topBun.castShadow = true;
+        topBun.receiveShadow = true;
+
+        const seedGeo = new THREE.SphereGeometry(0.06, 8, 6);
+        const seedMat = new THREE.MeshStandardMaterial({ color: 0xfff5e0, roughness: 0.4 });
+        for (let i = 0; i < 12; i++) {
+            const angle = (i / 12) * Math.PI * 2;
+            const radius = 0.55;
+            const seed = new THREE.Mesh(seedGeo, seedMat);
+            seed.position.set(
+                Math.cos(angle) * radius,
+                0.36 + Math.sin(angle * 2) * 0.03,
+                Math.sin(angle) * radius
+            );
+            seed.scale.set(1.2, 0.4, 0.8);
+            seed.rotation.y = angle;
+            topBun.add(seed);
+        }
+
+        burgerGroup.add(bottomBun, patty, cheese, tomato, lettuce, topBun);
+
+        const handGroup = new THREE.Group();
+        handGroup.position.set(0, 5.2, 0);
+        handGroup.visible = false;
+        scene.add(handGroup);
+
+        const skinMat = new THREE.MeshStandardMaterial({
+            color: 0xe0b899,
+            roughness: 0.6,
+            metalness: 0.05
+        });
+
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), skinMat);
+        palm.scale.set(1.1, 0.6, 0.8);
+        palm.castShadow = true;
+        handGroup.add(palm);
+
+        const fingerGeo = new THREE.CapsuleGeometry(0.12, 0.55, 4, 8);
+        [
+            { x: -0.35, z: 0.15, rotY: 0.2 },
+            { x: -0.1, z: 0.2, rotY: 0.1 },
+            { x: 0.15, z: 0.2, rotY: -0.1 },
+            { x: 0.4, z: 0.15, rotY: -0.2 }
+        ].forEach(pos => {
+            const f = new THREE.Mesh(fingerGeo, skinMat);
+            f.position.set(pos.x, 0.4, pos.z);
+            f.rotation.x = -0.3;
+            f.rotation.y = pos.rotY;
+            f.castShadow = true;
+            handGroup.add(f);
+        });
+
+        const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.45, 4, 8), skinMat);
+        thumb.position.set(-0.55, 0.15, -0.1);
+        thumb.rotation.x = -0.5;
+        thumb.rotation.z = 0.7;
+        thumb.castShadow = true;
+        handGroup.add(thumb);
+
+        const layers = [
+            { mesh: topBun, targetY: 0.22, startY: 5.6, delay: 0.0 },
+            { mesh: lettuce, targetY: 0.12, startY: 6.1, delay: 0.35 },
+            { mesh: tomato, targetY: -0.05, startY: 6.6, delay: 0.7 },
+            { mesh: cheese, targetY: -0.19, startY: 7.1, delay: 1.05 },
+            { mesh: patty, targetY: -0.36, startY: 7.6, delay: 1.4 },
+            { mesh: bottomBun, targetY: -0.6, startY: 8.1, delay: 1.75 }
+        ];
+
+        let phase = 'dropping';
+        let phaseTime = 0;
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const delta = Math.min(clock.getDelta(), 0.05);
+            const elapsed = performance.now() * 0.001;
+
+            if (phase === 'dropping') {
+                phaseTime += delta;
+                let allLanded = true;
+
+                layers.forEach(layer => {
+                    const { mesh, targetY, startY, delay } = layer;
+                    if (phaseTime > delay) {
+                        const t = Math.min(1, (phaseTime - delay) / 0.75);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        mesh.position.y = startY + (targetY - startY) * ease;
+                        if (t < 1) allLanded = false;
+                    } else {
+                        mesh.position.y = startY;
+                        allLanded = false;
+                    }
+                });
+
+                if (allLanded && phaseTime > 2.7) {
+                    phase = 'handAppear';
+                    phaseTime = 0;
+                    handGroup.visible = true;
+                }
+            } else if (phase === 'handAppear') {
+                phaseTime += delta;
+                handGroup.position.y += (0.75 - handGroup.position.y) * 0.08;
+                handGroup.position.z += (0.35 - handGroup.position.z) * 0.08;
+                handGroup.rotation.x += (-0.2 - handGroup.rotation.x) * 0.05;
+
+                if (Math.abs(handGroup.position.y - 0.75) < 0.12) {
+                    phase = 'picked';
+                    phaseTime = 0;
+                }
+            } else if (phase === 'picked') {
+                phaseTime += delta;
+                if (phaseTime > 0.55) {
+                    phase = 'lifted';
+                    phaseTime = 0;
+                }
+            } else if (phase === 'lifted') {
+                phaseTime += delta;
+                const liftSpeed = 0.85;
+                handGroup.position.y += liftSpeed * delta;
+                burgerGroup.position.y += liftSpeed * delta;
+
+                burgerGroup.rotation.z = Math.sin(elapsed * 2) * 0.05;
+                handGroup.rotation.z = Math.sin(elapsed * 2) * 0.05;
+
+                if (burgerGroup.position.y > 4.8) {
+                    burgerGroup.position.set(0, 0.9, 0);
+                    burgerGroup.rotation.set(0, 0, 0);
+                    handGroup.position.set(0, 5.2, 0);
+                    handGroup.rotation.set(0, 0, 0);
+                    handGroup.visible = false;
+                    phase = 'dropping';
+                    phaseTime = 0;
+                }
+            }
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        const resizeObserver = new ResizeObserver(() => {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            if (w && h) {
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            }
+        });
+        resizeObserver.observe(canvas);
+    </script>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</body>
+</html>

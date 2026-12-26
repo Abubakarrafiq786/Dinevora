@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="DInevora.Entities/DInevora.Entities.csproj" Id="9f016590-a28e-4b50-a8e6-379d201fa78b" />
   <Project Path="Dinevora/Dinevora.csproj" />
+  <Project Path="Dinvora.Commons/Dinvora.Commons.csproj" Id="e31d64d0-7520-4a19-9046-9f5995c7c2fa" />
 </Solution>
