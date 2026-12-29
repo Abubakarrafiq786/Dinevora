@@ -9,5 +9,6 @@ namespace Dineovra.DataAccess.Interface.IRepo
     {
         Task<GuestSession?> GetByTokenAsync(Guid sessionId);
         Task<IReadOnlyList<GuestSession>> GetStaleOutsideSessionsAsync(DateTime cutoffUtc);
+        Task<IReadOnlyList<GuestSession>> GetByRestaurantAsync(int restaurantId);
     }
 }

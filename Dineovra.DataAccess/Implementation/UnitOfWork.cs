@@ -14,15 +14,14 @@ namespace Dineovra.DataAccess.Implementation
         private readonly DinevoraContext _context;
 
         // Lazy-initialized repositories
-        private IGenericRepository<Restaurant>? _restaurants;
-        private IGenericRepository<Subscription>? _subscriptions;
-        private IGenericRepository<MenuCategory>? _menuCategories;
-        private IGenericRepository<MenuItem>? _menuItems;
-        private IGenericRepository<OrderItem>? _orderItems;
-        private IGenericRepository<Payment>? _payments;
-
+        private IRestaurantRepository? _restaurants;
+        private ISubscriptionRepository? _subscriptions;
         private IRestaurantTableRepository? _restaurantTables;
+        private IMenuCategoryRepository? _menuCategories;
+        private IMenuItemRepository? _menuItems;
         private IOrderRepository? _orders;
+        private IOrderItemRepository? _orderItems;
+        private IPaymentRepository? _payments;
         private IGuestSessionRepository? _guestSessions;
 
         private IDbContextTransaction? _currentTransaction;
@@ -31,36 +30,32 @@ namespace Dineovra.DataAccess.Implementation
 
         // ---------- Generic repositories ----------
 
-        public IGenericRepository<Restaurant> Restaurants =>
-            _restaurants ??= new GenericRepository<Restaurant>(_context);
+        public IRestaurantRepository Restaurants =>
+         _restaurants ??= new RestaurantRepository(_context);
 
-        public IGenericRepository<Subscription> Subscriptions =>
-            _subscriptions ??= new GenericRepository<Subscription>(_context);
-
-        public IGenericRepository<MenuCategory> MenuCategories =>
-            _menuCategories ??= new GenericRepository<MenuCategory>(_context);
-
-        public IGenericRepository<MenuItem> MenuItems =>
-            _menuItems ??= new GenericRepository<MenuItem>(_context);
-
-        public IGenericRepository<OrderItem> OrderItems =>
-            _orderItems ??= new GenericRepository<OrderItem>(_context);
-
-        public IGenericRepository<Payment> Payments =>
-            _payments ??= new GenericRepository<Payment>(_context);
-
-        // ---------- Specific repositories ----------
+        public ISubscriptionRepository Subscriptions =>
+            _subscriptions ??= new SubscriptionRepository(_context);
 
         public IRestaurantTableRepository RestaurantTables =>
             _restaurantTables ??= new RestaurantTableRepository(_context);
 
+        public IMenuCategoryRepository MenuCategories =>
+            _menuCategories ??= new MenuCategoryRepository(_context);
+
+        public IMenuItemRepository MenuItems =>
+            _menuItems ??= new MenuItemRepository(_context);
+
         public IOrderRepository Orders =>
             _orders ??= new OrderRepository(_context);
 
+        public IOrderItemRepository OrderItems =>
+            _orderItems ??= new OrderItemRepository(_context);
+
+        public IPaymentRepository Payments =>
+            _payments ??= new PaymentRepository(_context);
+
         public IGuestSessionRepository GuestSessions =>
             _guestSessions ??= new GuestSessionRepository(_context);
-
-        // ---------- Persistence ----------
 
         public Task<int> SaveChangesAsync(CancellationToken ct = default) =>
             _context.SaveChangesAsync(ct);

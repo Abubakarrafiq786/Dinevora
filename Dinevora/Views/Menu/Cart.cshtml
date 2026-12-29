@@ -1,0 +1,56 @@
+﻿@model DInevora.Entities.Viewmodels.CartViewModel
+@{
+    ViewData["Title"] = "Your Cart";
+    Layout = "_CustomerLayout";
+    var token = Model.QrToken;
+}
+
+<div class="container py-3">
+    <h4>Your Cart</h4>
+    @if (!Model.Lines.Any())
+    {
+        <div class="alert alert-info">Your cart is empty.</div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>@line.Name</td>
+                        <td>
+                            <form method="post" asp-action="UpdateCart"
+                                  asp-route-token="@token" class="d-flex gap-1">
+                                <input type="hidden" name="menuItemId" value="@line.MenuItemId" />
+                                <input type="number" name="quantity" value="@line.Quantity"
+                                       min="0" class="form-control form-control-sm"
+                                       style="width:80px" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                                @Html.AntiForgeryToken()
+                            </form>
+                        </td>
+                        <td>@line.UnitPrice.ToString("C")</td>
+                        <td>@line.LineTotal.ToString("C")</td>
+                        <td>
+                            <form method="post" asp-action="RemoveFromCart" asp-route-token="@token">
+                                <input type="hidden" name="menuItemId" value="@line.MenuItemId" />
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-link text-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <h5>Subtotal: @Model.Subtotal.ToString("C")</h5>
+            <a asp-action="Checkout" asp-route-token="@token"
+               class="btn btn-primary">Proceed to checkout</a>
+        </div>
+    }
+</div>

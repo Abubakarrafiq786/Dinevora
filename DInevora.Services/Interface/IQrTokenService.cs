@@ -8,5 +8,6 @@ namespace DInevora.Services.Interface
     {
         Guid GenerateToken();
         byte[] GenerateQrPng(string url);
+        string BuildMenuUrl(string baseUrl, Guid token);
     }
 }

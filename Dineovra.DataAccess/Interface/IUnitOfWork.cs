@@ -9,16 +9,14 @@ namespace Dineovra.DataAccess.Interface
     public interface IUnitOfWork : IDisposable
     {
         // Generic repositories for simple entities
-        IGenericRepository<Restaurant> Restaurants { get; }
-        IGenericRepository<Subscription> Subscriptions { get; }
-        IGenericRepository<MenuCategory> MenuCategories { get; }
-        IGenericRepository<MenuItem> MenuItems { get; }
-        IGenericRepository<OrderItem> OrderItems { get; }
-        IGenericRepository<Payment> Payments { get; }
-
-        //// Specific repositories for entities with custom queries
+        IRestaurantRepository Restaurants { get; }
+        ISubscriptionRepository Subscriptions { get; }
         IRestaurantTableRepository RestaurantTables { get; }
+        IMenuCategoryRepository MenuCategories { get; }
+        IMenuItemRepository MenuItems { get; }
         IOrderRepository Orders { get; }
+        IOrderItemRepository OrderItems { get; }
+        IPaymentRepository Payments { get; }
         IGuestSessionRepository GuestSessions { get; }
 
         // Persistence

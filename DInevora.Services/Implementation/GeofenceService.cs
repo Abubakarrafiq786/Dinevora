@@ -23,12 +23,15 @@ namespace DInevora.Services.Implementation
             return EarthRadiusMeters * c;
         }
 
-        public bool IsWithinRadius(double guestLat, double guestLon, Restaurant restaurant)
+        public bool IsWithinRadius(double guestLat, double guestLon, Restaurant restaurant) =>
+            IsWithinRadius(guestLat, guestLon,
+                restaurant.Latitude, restaurant.Longitude, restaurant.RadiusMeters);
+
+        public bool IsWithinRadius(double guestLat, double guestLon,
+            double restaurantLat, double restaurantLon, int radiusMeters)
         {
-            var distance = CalculateDistanceMeters(
-                guestLat, guestLon,
-                restaurant.Latitude, restaurant.Longitude);
-            return distance <= restaurant.RadiusMeters;
+            var distance = CalculateDistanceMeters(guestLat, guestLon, restaurantLat, restaurantLon);
+            return distance <= radiusMeters;
         }
 
         private static double ToRadians(double degrees) => degrees * Math.PI / 180.0;

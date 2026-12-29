@@ -12,7 +12,12 @@ namespace Dineovra.DataAccess.Implementation.Repo
     {
         public OrderRepository(DinevoraContext context) : base(context) { }
 
-        public async Task<Order?> GetWithItemsAsync(int orderId) =>
+       public async Task<Order?> GetWithItemsAsync(int orderId) =>
+        await DbSet
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == orderId);
+
+        public async Task<Order?> GetWithItemsAndTableAsync(int orderId) =>
             await DbSet
                 .Include(o => o.Items)
                 .Include(o => o.Table)
@@ -50,13 +55,51 @@ namespace Dineovra.DataAccess.Implementation.Repo
                                 s.OutsideSince < cutoffUtc))
                 .ToListAsync();
 
+        public async Task<IReadOnlyList<Order>> GetByRestaurantAsync(
+            int restaurantId, DateTime? from = null, DateTime? to = null)
+        {
+            var q = DbSet
+                .Include(o => o.Items)
+                .Include(o => o.Table)
+                .Where(o => o.RestaurantId == restaurantId);
+
+            if (from.HasValue) q = q.Where(o => o.CreatedAt >= from.Value);
+            if (to.HasValue) q = q.Where(o => o.CreatedAt <= to.Value);
+
+            return await q.OrderByDescending(o => o.CreatedAt).ToListAsync();
+        }
+
+        public async Task<Order?> GetByOrderNumberAsync(string orderNumber) =>
+            await DbSet
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber);
+
         public async Task<string> GenerateOrderNumberAsync()
         {
-            // Simple, collision-resistant generator.
-            // For high volume, use a DB sequence instead.
             var datePart = DateTime.UtcNow.ToString("yyyyMMdd");
             var randomPart = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
             return await Task.FromResult($"ORD-{datePart}-{randomPart}");
+        }
+
+        public async Task<decimal> GetDailyTotalAsync(int restaurantId, DateTime dateUtc)
+        {
+            var dayStart = dateUtc.Date;
+            var dayEnd = dayStart.AddDays(1);
+            return await DbSet
+                .Where(o => o.RestaurantId == restaurantId &&
+                            o.Status != OrderStatus.Cancelled &&
+                            o.CreatedAt >= dayStart && o.CreatedAt < dayEnd)
+                .SumAsync(o => (decimal?)o.Subtotal) ?? 0m;
+        }
+
+        public async Task<int> GetDailyOrderCountAsync(int restaurantId, DateTime dateUtc)
+        {
+            var dayStart = dateUtc.Date;
+            var dayEnd = dayStart.AddDays(1);
+            return await DbSet.CountAsync(o =>
+                o.RestaurantId == restaurantId &&
+                o.Status != OrderStatus.Cancelled &&
+                o.CreatedAt >= dayStart && o.CreatedAt < dayEnd);
         }
     }
 }

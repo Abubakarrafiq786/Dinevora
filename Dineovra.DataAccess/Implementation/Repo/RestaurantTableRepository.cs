@@ -28,5 +28,14 @@ namespace Dineovra.DataAccess.Implementation.Repo
                 t.RestaurantId == restaurantId &&
                 t.TableNumber == tableNumber &&
                 (excludeId == null || t.Id != excludeId));
+
+        public async Task<IReadOnlyList<RestaurantTable>> GetByRestaurantAsync(int restaurantId) =>
+        await DbSet
+            .Where(t => t.RestaurantId == restaurantId)
+            .OrderBy(t => t.TableNumber)
+            .ToListAsync();
+
+        public async Task<int> CountActiveByRestaurantAsync(int restaurantId) =>
+       await DbSet.CountAsync(t => t.RestaurantId == restaurantId && t.IsActive);
     }
 }

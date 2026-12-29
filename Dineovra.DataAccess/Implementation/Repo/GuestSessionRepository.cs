@@ -11,10 +11,8 @@ namespace Dineovra.DataAccess.Implementation.Repo
     {
         public GuestSessionRepository(DinevoraContext context) : base(context) { }
 
-        public async Task<GuestSession?> GetByTokenAsync(Guid sessionId)
-        {
-            return await DbSet.FirstOrDefaultAsync(s => s.Id == sessionId);
-        }
+        public async Task<GuestSession?> GetByTokenAsync(Guid sessionId) =>
+        await DbSet.FirstOrDefaultAsync(s => s.Id == sessionId);
 
         public async Task<IReadOnlyList<GuestSession>> GetStaleOutsideSessionsAsync(
             DateTime cutoffUtc) =>
@@ -22,6 +20,12 @@ namespace Dineovra.DataAccess.Implementation.Repo
                 .Where(s => !s.IsInsideRadius &&
                             s.OutsideSince != null &&
                             s.OutsideSince < cutoffUtc)
+                .ToListAsync();
+
+        public async Task<IReadOnlyList<GuestSession>> GetByRestaurantAsync(int restaurantId) =>
+            await DbSet
+                .Where(s => s.RestaurantId == restaurantId)
+                .OrderByDescending(s => s.LastSeenAt)
                 .ToListAsync();
     }
 }

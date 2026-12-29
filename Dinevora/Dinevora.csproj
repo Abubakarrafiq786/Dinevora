@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Dineovra.DataAccess\Dineovra.DataAccess.csproj" />
     <ProjectReference Include="..\DInevora.Entities\DInevora.Entities.csproj" />
+    <ProjectReference Include="..\DInevora.Services\DInevora.Services.csproj" />
     <ProjectReference Include="..\Dinvora.Commons\Dinvora.Commons.csproj" />
   </ItemGroup>
 
