@@ -1,6 +1,10 @@
+using Dineovra.DataAccess.Implementation;
+using Dineovra.DataAccess.Implementation.Repo;
+using Dineovra.DataAccess.Interface;
+using Dineovra.DataAccess.Interface.IRepo;
+using Dinevora.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Dinevora.Data;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DinevoraContext") ?? throw new InvalidOperationException("Connection string 'DinevoraContext' not found.");
 
@@ -10,6 +14,20 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+
+
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Register specific repositories if you need to inject them directly
+// (optional — UnitOfWork already exposes them)
+builder.Services.AddScoped<IRestaurantTableRepository, RestaurantTableRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IGuestSessionRepository, GuestSessionRepository>();
+
+
+
 
 var app = builder.Build();
 
