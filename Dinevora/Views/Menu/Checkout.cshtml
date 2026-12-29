@@ -1,0 +1,80 @@
+﻿@model DInevora.Entities.Viewmodels.CartViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "_CustomerLayout";
+    var token = Model.QrToken;
+}
+
+<div class="container py-3">
+    <h4>Checkout</h4>
+    <form method="post" asp-action="PlaceOrder" asp-route-token="@token" id="checkoutForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="RestaurantId" value="@Model.RestaurantId" />
+        <input type="hidden" name="TableId" value="@Model.TableId" />
+        <input type="hidden" name="QrToken" value="@Model.QrToken" />
+        <input type="hidden" name="GuestSessionId" value="@Model.GuestSessionId" />
+        <input type="hidden" name="GuestLatitude" id="guestLat" value="0" />
+        <input type="hidden" name="GuestLongitude" id="guestLon" value="0" />
+
+        <div class="mb-3">
+            <label class="form-label">Notes (optional)</label>
+            <textarea name="Notes" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Payment method</label>
+            <select name="PaymentMethod" class="form-select">
+                <option value="0">Cash</option>
+                <option value="1">Pay at counter</option>
+            </select>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>Order summary</h6>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var line in Model.Lines)
+                    {
+                        <li class="d-flex justify-content-between">
+                            <span>@line.Name × @line.Quantity</span>
+                            <span>@line.LineTotal.ToString("C")</span>
+                        </li>
+                    }
+                </ul>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Subtotal</span>
+                    <span>@Model.Subtotal.ToString("C")</span>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100" id="placeOrderBtn" disabled>
+            Place order
+        </button>
+        <p class="small text-muted text-center mt-2">
+            We need your location to confirm you are inside the restaurant.
+        </p>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            const btn = document.getElementById('placeOrderBtn');
+            const latEl = document.getElementById('guestLat');
+            const lonEl = document.getElementById('guestLon');
+
+            function onPos(pos) {
+                latEl.value = pos.coords.latitude;
+                lonEl.value = pos.coords.longitude;
+                btn.disabled = false;
+            }
+            function onErr() {
+                btn.disabled = true;
+            }
+            navigator.geolocation.getCurrentPosition(onPos, onErr,
+                { enableHighAccuracy: true, timeout: 10000 });
+        })();
+    </script>
+}
