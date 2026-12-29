@@ -1,5 +1,6 @@
 ﻿using Dineovra.DataAccess.Interface;
 using DInevora.Entities.Entities;
+using DInevora.Entities.Viewmodels;
 using Dinvora.Commons.Enumeration;
 using System;
 using System.Collections.Generic;
@@ -9,14 +10,8 @@ namespace DInevora.Services.Interface
 {
     public interface IOrderService
     {
-        public Task<Order> CreateOrderAsync(
-            int restaurantId,
-            int tableId,
-            Guid guestSessionId,
-            double guestLat,
-            double guestLon,
-            IEnumerable<(int MenuItemId, int Quantity, string? Notes)> items,
-            PaymentMethod paymentMethod,
-            string? notes);
+        Task<Order> CreateOrderAsync(PlaceOrderViewModel model);
+        Task<OrderTrackingViewModel?> GetTrackingAsync(int orderId, Guid guestSessionId);
+        Task<OrderConfirmationViewModel?> GetConfirmationAsync(int orderId, Guid guestSessionId);
     }
 }

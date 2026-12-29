@@ -7,6 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Dineovra.DataAccess\Dineovra.DataAccess.csproj" />
     <ProjectReference Include="..\DInevora.Entities\DInevora.Entities.csproj" />
   </ItemGroup>
