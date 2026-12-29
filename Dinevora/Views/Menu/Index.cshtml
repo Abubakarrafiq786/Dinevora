@@ -1,0 +1,143 @@
+﻿@model DInevora.Entities.Viewmodels.MenuViewModel
+@{
+    ViewData["Title"] = Model.RestaurantName;
+    Layout = "_CustomerLayout";
+}
+
+<input type="hidden" id="qrToken" value="@Model.QrToken" />
+<input type="hidden" id="guestSessionId" value="@Model.GuestSessionId" />
+<input type="hidden" id="restLat" value="@Model.RestaurantLatitude" />
+<input type="hidden" id="restLon" value="@Model.RestaurantLongitude" />
+<input type="hidden" id="radiusMeters" value="@Model.RadiusMeters" />
+
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0">@Model.RestaurantName</h4>
+            <small class="text-muted">Table @Model.TableNumber</small>
+        </div>
+        <a asp-action="Cart" asp-route-token="@Model.QrToken"
+           class="btn btn-primary position-relative">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cartCount"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+    </div>
+
+    <div id="radiusAlert" class="alert alert-warning d-none">
+        <i class="fas fa-location-dot me-2"></i>
+        <span id="radiusAlertText">Checking your location…</span>
+    </div>
+
+    @foreach (var cat in Model.Categories)
+    {
+        <h5 class="mt-4 border-bottom pb-2">@cat.Name</h5>
+        <div class="row g-3">
+            @foreach (var item in cat.Items)
+            {
+                <div class="col-12 col-md-6">
+                    <div class="card h-100 @(item.IsAvailable ? "" : "opacity-50")">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="card-title mb-1">@item.Name</h6>
+                                <span class="fw-bold">@item.Price.ToString("C")</span>
+                            </div>
+                            <p class="card-text small text-muted">@item.Description</p>
+                            <form method="post" asp-action="AddToCart"
+                                  asp-route-token="@Model.QrToken" class="mt-auto">
+                                <input type="hidden" name="itemId" value="@item.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100"
+                                    @(item.IsAvailable ? "" : "disabled")>
+                                    <i class="fas fa-plus me-1"></i>Add to cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const qrToken = document.getElementById('qrToken').value;
+            const sessionId = document.getElementById('guestSessionId').value;
+            const restLat = parseFloat(document.getElementById('restLat').value);
+            const restLon = parseFloat(document.getElementById('restLon').value);
+            const radiusMeters = parseInt(document.getElementById('radiusMeters').value, 10);
+            const alertEl = document.getElementById('radiusAlert');
+            const alertText = document.getElementById('radiusAlertText');
+            let cartCount = 0;
+
+            function haversine(lat1, lon1, lat2, lon2) {
+                const R = 6371000;
+                const toRad = d => d * Math.PI / 180;
+                const dLat = toRad(lat2 - lat1);
+                const dLon = toRad(lon2 - lon1);
+                const a = Math.sin(dLat/2)**2 +
+                          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                          Math.sin(dLon/2)**2;
+                return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            }
+
+            function sendPing(lat, lon) {
+                const form = new FormData();
+                form.append('GuestSessionId', sessionId);
+                form.append('QrToken', qrToken);
+                form.append('Latitude', lat);
+                form.append('Longitude', lon);
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (token) form.append('__RequestVerificationToken', token);
+
+                fetch(`/menu/${qrToken}/ping`, { method: 'POST', body: form })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data) return;
+                        if (data.insideRadius) {
+                            alertEl.classList.add('d-none');
+                            toggleButtons(true);
+                        } else {
+                            alertEl.classList.remove('d-none');
+                            alertText.textContent =
+                                `You are ${Math.round(data.distanceMeters)}m away. ` +
+                                `Please come within ${data.radiusMeters}m to order.`;
+                            toggleButtons(false);
+                        }
+                    });
+            }
+
+            function toggleButtons(enabled) {
+                document.querySelectorAll('button[type="submit"]').forEach(b => {
+                    b.disabled = !enabled;
+                });
+            }
+
+            function startTracking() {
+                if (!navigator.geolocation) {
+                    alertEl.classList.remove('d-none');
+                    alertText.textContent = 'Geolocation not supported.';
+                    return;
+                }
+                navigator.geolocation.watchPosition(
+                    pos => sendPing(pos.coords.latitude, pos.coords.longitude),
+                    err => {
+                        alertEl.classList.remove('d-none');
+                        alertText.textContent = 'Please allow location access to order.';
+                    },
+                    { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+                );
+                setInterval(() => {
+                    navigator.geolocation.getCurrentPosition(
+                        pos => sendPing(pos.coords.latitude, pos.coords.longitude)
+                    );
+                }, 10000);
+            }
+
+            startTracking();
+        })();
+    </script>
+}

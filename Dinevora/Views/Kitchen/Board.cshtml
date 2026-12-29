@@ -1,0 +1,89 @@
+﻿@model DInevora.Entities.Viewmodels.KitchenBoardViewModel
+@{
+    ViewData["Title"] = "Kitchen Board";
+    Layout = "_StaffLayout";
+}
+
+<div class="container-fluid py-3">
+    <h4>Kitchen – @Model.RestaurantName</h4>
+    <small class="text-muted">Loaded @Model.LoadedAt.ToLocalTime().ToString("HH:mm:ss")</small>
+
+    <div class="row mt-3">
+        @foreach (var column in new[]
+        {
+            ("New", Model.New),
+            ("Accepted", Model.Accepted),
+            ("Preparing", Model.Preparing),
+            ("Ready", Model.Ready)
+        })
+        {
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-header fw-bold">@column.Item1 (@column.Item2.Count)</div>
+                    <div class="card-body p-2" style="min-height:200px">
+                        @foreach (var card in column.Item2)
+                        {
+                            <div class="card mb-2 shadow-sm">
+                                <div class="card-body p-2">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Table @card.TableNumber</strong>
+                                        <span class="badge bg-secondary">@card.ElapsedMinutes min</span>
+                                    </div>
+                                    <small class="text-muted">@card.OrderNumber</small>
+                                    <ul class="list-unstyled small mt-2 mb-2">
+                                        @foreach (var item in card.Items)
+                                        {
+                                            <li>@item.Quantity × @item.Name</li>
+                                        }
+                                    </ul>
+                                    @if (!string.IsNullOrEmpty(card.Notes))
+                                    {
+                                        <div class="small text-danger">Note: @card.Notes</div>
+                                    }
+                                    @if (column.Item1 != "Ready")
+                                    {
+                                        var next = column.Item1 switch
+                                        {
+                                            "New" => 1,
+                                            "Accepted" => 2,
+                                            "Preparing" => 3,
+                                            _ => 1
+                                        };
+                                        <button class="btn btn-sm btn-primary w-100 mt-2"
+                                                onclick="updateStatus(@card.OrderId, @next)">
+                                            Move to @(next == 1 ? "Accepted" : next == 2 ? "Preparing" : "Ready")
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-success w-100 mt-2"
+                                                onclick="updateStatus(@card.OrderId, 4)">
+                                            Mark Served
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function updateStatus(orderId, newStatus) {
+            const form = new FormData();
+            form.append('OrderId', orderId);
+            form.append('NewStatus', newStatus);
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            if (token) form.append('__RequestVerificationToken', token);
+
+            const res = await fetch('/Kitchen/UpdateStatus', { method: 'POST', body: form });
+            if (res.ok) location.reload();
+            else alert('Could not update status.');
+        }
+        setInterval(() => location.reload(), 5000);
+    </script>
+}
